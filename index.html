@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Allocation - Uebersicht</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="aktiv">Uebersicht</a>
+    <a href="assets.html">Assets verwalten</a>
+  </nav>
+
+  <main>
+    <h1>Meine Asset Allocation</h1>
+
+    <!-- Gesamtvermoegen -->
+    <div class="karte">
+      <p class="gesamtvermoegen-label">Gesamtvermoegen</p>
+      <p class="gesamtvermoegen-betrag" id="gesamtvermoegen">0,00 €</p>
+    </div>
+
+    <!-- Torte + Legende, oder Hinweis wenn leer -->
+    <div class="karte" id="diagramm-karte">
+      <!-- wird per JavaScript befuellt -->
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    // ------------------------------------------------------------
+    // Seiten-spezifische Logik fuer die Uebersicht
+    // ------------------------------------------------------------
+
+    // Assets laden und nach Betrag absteigend sortieren
+    // (groesster Anteil zuerst, wie im Anforderungstext gefordert).
+    const assets = sortiereNachBetrag(ladeAssets());
+    const gesamtsumme = berechneGesamtsumme(assets);
+
+    // Gesamtvermoegen anzeigen
+    document.getElementById("gesamtvermoegen").textContent = formatEuro(gesamtsumme);
+
+    const diagrammKarte = document.getElementById("diagramm-karte");
+
+    if (assets.length === 0) {
+      // Kein Asset vorhanden -> freundlicher Hinweis statt Diagramm
+      diagrammKarte.innerHTML = `
+        <p class="hinweis">
+          Noch keine Assets angelegt.<br />
+          <a href="assets.html">Jetzt das erste Asset hinzufuegen</a>
+        </p>
+      `;
+    } else {
+      // Torten-Grafik als CSS conic-gradient zusammenbauen:
+      // Fuer jedes Asset wird ein Prozent-Abschnitt mit seiner Farbe angehaengt.
+      let gradientTeile = [];
+      let start = 0;
+
+      assets.forEach((asset, index) => {
+        const anteil = (asset.betrag / gesamtsumme) * 100;
+        const ende = start + anteil;
+        const farbe = FARBEN[index % FARBEN.length];
+        gradientTeile.push(`${farbe} ${start}% ${ende}%`);
+        start = ende;
+      });
+
+      const gradient = `conic-gradient(${gradientTeile.join(", ")})`;
+
+      // Legenden-Zeilen erzeugen (Farbpunkt, Name, Betrag, Prozent)
+      let legendeHtml = "";
+      assets.forEach((asset, index) => {
+        const anteil = (asset.betrag / gesamtsumme) * 100;
+        const farbe = FARBEN[index % FARBEN.length];
+        legendeHtml += `
+          <li>
+            <span class="farbpunkt" style="background-color: ${farbe}"></span>
+            <span class="name">${asset.name}</span>
+            <span class="betrag">${formatEuro(asset.betrag)}</span>
+            <span class="prozent">${formatProzent(anteil)}</span>
+          </li>
+        `;
+      });
+
+      diagrammKarte.innerHTML = `
+        <div class="diagramm-bereich">
+          <div class="torte" style="background: ${gradient}"></div>
+          <ul class="legende">${legendeHtml}</ul>
+        </div>
+      `;
+    }
+  </script>
+
+</body>
+</html>

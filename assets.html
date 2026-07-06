@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Allocation - Assets verwalten</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <nav>
+    <a href="index.html">Uebersicht</a>
+    <a href="assets.html" class="aktiv">Assets verwalten</a>
+  </nav>
+
+  <main>
+    <h1>Assets verwalten</h1>
+
+    <!-- Formular zum Hinzufuegen eines neuen Assets -->
+    <div class="karte">
+      <div class="formular-zeile">
+        <input type="text" id="eingabe-name" placeholder="Name (z. B. ETF Welt)" />
+        <input type="number" id="eingabe-betrag" placeholder="Bestand in Euro" step="0.01" />
+        <button class="btn-primaer" id="btn-hinzufuegen">Hinzufuegen</button>
+      </div>
+      <p class="fehlertext" id="fehlertext"></p>
+    </div>
+
+    <!-- Liste der bestehenden Assets, oder Hinweis wenn leer -->
+    <div class="karte" id="listen-karte">
+      <!-- wird per JavaScript befuellt -->
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    // ------------------------------------------------------------
+    // Seiten-spezifische Logik fuer die Asset-Verwaltung
+    // ------------------------------------------------------------
+
+    const listenKarte = document.getElementById("listen-karte");
+    const fehlertext = document.getElementById("fehlertext");
+    const eingabeName = document.getElementById("eingabe-name");
+    const eingabeBetrag = document.getElementById("eingabe-betrag");
+
+    // Prueft Name und Betrag und gibt bei Problemen einen verstaendlichen
+    // Hinweistext zurueck, sonst null (= alles in Ordnung).
+    function pruefeEingabe(name, betragText) {
+      if (name.trim() === "") {
+        return "Bitte einen Namen eingeben.";
+      }
+      const betrag = Number(betragText.replace(",", "."));
+      if (betragText.trim() === "" || Number.isNaN(betrag)) {
+        return "Bitte einen gueltigen Betrag eingeben.";
+      }
+      if (betrag < 0) {
+        return "Der Betrag darf nicht negativ sein.";
+      }
+      return null;
+    }
+
+    // Zeichnet die komplette Asset-Liste (oder den Leer-Hinweis) neu.
+    function zeichneListe() {
+      const assets = ladeAssets();
+
+      if (assets.length === 0) {
+        listenKarte.innerHTML = `
+          <p class="hinweis">Noch keine Assets angelegt. Nutze das Formular oben, um dein erstes Asset hinzuzufuegen.</p>
+        `;
+        return;
+      }
+
+      let html = '<ul class="asset-liste">';
+      assets.forEach((asset) => {
+        html += `
+          <li class="asset-zeile" data-id="${asset.id}">
+            <span class="name">${asset.name}</span>
+            <span class="betrag">${formatEuro(asset.betrag)}</span>
+            <span class="aktionen">
+              <button class="btn-sekundaer" onclick="starteBearbeiten('${asset.id}')">Bearbeiten</button>
+              <button class="btn-loeschen" onclick="loescheAsset('${asset.id}')">Loeschen</button>
+            </span>
+          </li>
+        `;
+      });
+      html += "</ul>";
+      listenKarte.innerHTML = html;
+    }
+
+    // Fuegt ein neues Asset hinzu, nachdem die Eingaben geprueft wurden.
+    function fuegeAssetHinzu() {
+      const name = eingabeName.value;
+      const betragText = eingabeBetrag.value;
+
+      const fehler = pruefeEingabe(name, betragText);
+      if (fehler) {
+        fehlertext.textContent = fehler;
+        return;
+      }
+      fehlertext.textContent = "";
+
+      const assets = ladeAssets();
+      assets.push({
+        id: Date.now().toString(),
+        name: name.trim(),
+        betrag: Number(betragText.replace(",", ".")),
+      });
+      speichereAssets(assets);
+
+      eingabeName.value = "";
+      eingabeBetrag.value = "";
+      eingabeName.focus();
+      zeichneListe();
+    }
+
+    // Loescht ein Asset anhand seiner id.
+    function loescheAsset(id) {
+      const assets = ladeAssets().filter((asset) => asset.id !== id);
+      speichereAssets(assets);
+      zeichneListe();
+    }
+
+    // Blendet fuer eine Zeile die Bearbeiten-Eingabefelder ein.
+    function starteBearbeiten(id) {
+      const assets = ladeAssets();
+      const asset = assets.find((a) => a.id === id);
+      if (!asset) return;
+
+      const zeile = document.querySelector(`.asset-zeile[data-id="${id}"]`);
+      zeile.classList.add("bearbeiten-modus");
+      zeile.innerHTML = `
+        <input type="text" class="name-eingabe" value="${asset.name}" />
+        <input type="number" class="betrag-eingabe" value="${asset.betrag}" step="0.01" />
+        <span class="aktionen">
+          <button class="btn-primaer" onclick="speichereBearbeiten('${id}')">Speichern</button>
+          <button class="btn-sekundaer" onclick="zeichneListe()">Abbrechen</button>
+        </span>
+      `;
+    }
+
+    // Speichert die Aenderungen aus dem Bearbeiten-Modus, nach Pruefung.
+    function speichereBearbeiten(id) {
+      const zeile = document.querySelector(`.asset-zeile[data-id="${id}"]`);
+      const neuerName = zeile.querySelector(".name-eingabe").value;
+      const neuerBetragText = zeile.querySelector(".betrag-eingabe").value;
+
+      const fehler = pruefeEingabe(neuerName, neuerBetragText);
+      if (fehler) {
+        fehlertext.textContent = fehler;
+        return;
+      }
+      fehlertext.textContent = "";
+
+      const assets = ladeAssets();
+      const asset = assets.find((a) => a.id === id);
+      asset.name = neuerName.trim();
+      asset.betrag = Number(neuerBetragText.replace(",", "."));
+      speichereAssets(assets);
+      zeichneListe();
+    }
+
+    // Button-Klick und Enter-Taste im Formular
+    document.getElementById("btn-hinzufuegen").addEventListener("click", fuegeAssetHinzu);
+    eingabeBetrag.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") fuegeAssetHinzu();
+    });
+    eingabeName.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") fuegeAssetHinzu();
+    });
+
+    // Beim Laden der Seite die aktuelle Liste anzeigen
+    zeichneListe();
+  </script>
+
+</body>
+</html>

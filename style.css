@@ -1,0 +1,276 @@
+/* ============================================================
+   Gemeinsames Stylesheet fuer index.html und assets.html
+   ============================================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #f3f4f6;
+  color: #1f2937;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------
+   Navigationsleiste
+   ------------------------------------------------------------ */
+
+nav {
+  display: flex;
+  gap: 8px;
+  background-color: #1f2937;
+  padding: 12px 20px;
+}
+
+nav a {
+  color: #d1d5db;
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+nav a:hover {
+  background-color: #374151;
+  color: #ffffff;
+}
+
+nav a.aktiv {
+  background-color: #4c6ef5;
+  color: #ffffff;
+}
+
+/* ------------------------------------------------------------
+   Grundlayout
+   ------------------------------------------------------------ */
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+h1 {
+  font-size: 22px;
+  margin: 0 0 16px;
+}
+
+/* Karten-Optik: weisser Kasten mit abgerundeten Ecken und dezentem Schatten */
+.karte {
+  background-color: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+/* ------------------------------------------------------------
+   Uebersicht (index.html)
+   ------------------------------------------------------------ */
+
+.gesamtvermoegen-label {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0 0 4px;
+}
+
+.gesamtvermoegen-betrag {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.diagramm-bereich {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+@media (min-width: 560px) {
+  .diagramm-bereich {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+/* Die Torte selbst: ein rundes div, dessen Hintergrund per JS
+   als conic-gradient gesetzt wird. */
+.torte {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legende {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.legende li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f1f3;
+  font-size: 15px;
+}
+
+.legende li:last-child {
+  border-bottom: none;
+}
+
+.farbpunkt {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legende .name {
+  font-weight: 600;
+  flex: 1;
+}
+
+.legende .betrag {
+  color: #4b5563;
+}
+
+.legende .prozent {
+  min-width: 58px;
+  text-align: right;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------
+   Hinweis, wenn noch keine Assets angelegt sind
+   ------------------------------------------------------------ */
+
+.hinweis {
+  text-align: center;
+  color: #6b7280;
+  padding: 20px 0;
+}
+
+.hinweis a {
+  color: #4c6ef5;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------
+   Eingabe (assets.html)
+   ------------------------------------------------------------ */
+
+.formular-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.formular-zeile input {
+  flex: 1;
+  min-width: 140px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.btn-primaer {
+  background-color: #4c6ef5;
+  color: #ffffff;
+}
+
+.btn-primaer:hover {
+  background-color: #3b5bdb;
+}
+
+.btn-sekundaer {
+  background-color: #e5e7eb;
+  color: #1f2937;
+}
+
+.btn-sekundaer:hover {
+  background-color: #d1d5db;
+}
+
+.btn-loeschen {
+  background-color: #fef2f2;
+  color: #e03131;
+}
+
+.btn-loeschen:hover {
+  background-color: #ffe3e3;
+}
+
+.fehlertext {
+  color: #e03131;
+  font-size: 14px;
+  min-height: 20px;
+  margin: 0 0 10px;
+}
+
+.asset-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.asset-zeile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f1f3;
+}
+
+.asset-zeile:last-child {
+  border-bottom: none;
+}
+
+.asset-zeile .name {
+  font-weight: 600;
+  flex: 1;
+}
+
+.asset-zeile .betrag {
+  color: #4b5563;
+}
+
+.asset-zeile .aktionen {
+  display: flex;
+  gap: 8px;
+}
+
+.asset-zeile.bearbeiten-modus input {
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.asset-zeile.bearbeiten-modus .name-eingabe {
+  flex: 1;
+  min-width: 100px;
+}
+
+.asset-zeile.bearbeiten-modus .betrag-eingabe {
+  width: 110px;
+}
